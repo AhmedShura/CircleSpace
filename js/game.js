@@ -498,7 +498,3 @@ window.addEventListener("load", function(event){
 	});
 
 });
-
-function closeAppPromo(){
-	document.getElementById('apppromo-header').style.display = 'none';
-}
