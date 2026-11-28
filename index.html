@@ -14,22 +14,48 @@
 
 </head>
 <body>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-62017736-1', 'auto');
+  ga('send', 'pageview');
+
+</script>
 
 	<div id="wrapper">
-		<div id="logo">
-			<img src="images/logo.png">
-			<h3>Simple Colorful Game of Circles</h3>
-		</div>
-		
-		<div id="mainm">
-			<div id="mainbtns">
-				<a class="mainbtn" href="game.html">Play</a>
-				<a class="mainbtn" href="options.html">Options</a>
-				<a class="mainbtn" href="inst.html">How To Play</a>
-				<a class="mainbtn" href="about.html">About</a>
+		<div id="mainwrapper">
+			<div id="apppromo-header">
+					<img onclick="closeAppPromo()" id='apppromo-header-close' src="images/close.png">
+					<a id="apppromo-header-text" href="https://play.google.com/store/apps/details?id=com.circularbit.circlesspace&pcampaignid=MKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1">Download The Updated Game on Google Play</a>
+					<a id="apppromo-header-playstore" href='https://play.google.com/store/apps/details?id=com.circularbit.circlesspace&pcampaignid=MKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png'/></a>
+			</div>
+
+			<div id="logo">
+				<img src="images/logo.png">
+			</div>
+			
+			<div id="mainm">
+				<div id="startbtn">
+					<a href="game.html">START</a>
+				</div>
+	
+				<div id="footer">
+					<a href="options.html"><img src="images/settings.png"> </a>
+					<a href="inst.html"><img src="images/how.png"> </a>
+					<a href="about.html"><img src="images/about.png"> </a>
+				</div>
 			</div>
 		</div>
 	</div>
 	
+	<script type="text/javascript">
+		function closeAppPromo(){
+			document.getElementById('apppromo-header').style.display = 'none';
+		}
+	</script>
+
 </body>
 </html>

@@ -1,0 +1,10 @@
+# Turn on the rewriting engine
+RewriteEngine On
+
+RewriteCond %{HTTP_HOST} !=""
+RewriteCond %{HTTP_HOST} !^www\. [NC]
+RewriteCond %{HTTPS}s ^on(s)|
+RewriteRule ^ http%1://www.%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+#redirect /index.php to /
+RewriteRule ^index.html$ /circlespace/ [R=301,NC,L]

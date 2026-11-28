@@ -28,9 +28,17 @@ function circle(x, y, r, col){
 	}
 }
 
-var colors = ["#7B1939","#227778","#D14D2B","#5c330a","#30c9e8","#5c230a","red","#852C6E","#568239","blue","#41A4B3","green","#69969D","#6311A0","#A20751","#C90C67","yellow","#DA5124","#D4C136","brown","#CF233B","orange"];
+if(localStorage.getItem("sound") == null){
+	localStorage.sound = "1";
+}
+if(localStorage.getItem("spacemode") == null){
+	localStorage.spacemode = "0";
+}
 
-var cw=0;
+var colors = ["#7B1939","#227778","#D14D2B","#5c330a","#30c9e8","#5c230a","red","#852C6E","#568239","blue","#41A4B3","green","#69969D","#6311A0","#A20751","#C90C67","yellow","#DA5124","#D4C136","brown","#CF233B","orange"];
+var spaceImgs = ["space1.jpg","space2.jpg"];
+
+var cw=0;1
 var ch=0;
 var gover = 0;
 var p = -1;
@@ -42,19 +50,29 @@ var score = 0;
 var isspecial = 0;
 var musicno = 0;
 var animesup = 0;
+var spaceImgCounter = 0;
+var taleColor = "gray";
+
+var ctx = "";
+var talectx = "";
+var cirs = [];
+var talecir = [];
+var mcirsize = "";
+var mcir = "";
 
 function init(){
 	if(window.requestAnimationFrame){
 		animesup = 1;
 	}
-	
+
+	// sound options
 	var m1 = document.getElementById("m1");
 	if(localStorage.sound == "1" || localStorage.getItem("sound") == null ){
 		m1.play();
 		musicno = 1;
 	}
 	
-	var ctx = document.getElementById("canv").getContext("2d");
+	ctx = document.getElementById("canv").getContext("2d");
 	if(window.innerWidth > 500){
 		ctx.canvas.width = 500;
 	}
@@ -63,14 +81,14 @@ function init(){
 	}
 	ctx.canvas.height  = window.innerHeight;
 
-	//font size of score
-	ctx.font = "20px Arial";
-
 	cw = ctx.canvas.width;
 	ch = ctx.canvas.height;
 	
+	//font size of score
+	ctx.font = "20px Arial";
+
 	// tale canv
-	var talectx = document.getElementById("talecanv").getContext("2d");
+	talectx = document.getElementById("talecanv").getContext("2d");
 	if(window.innerWidth > 500){
 		talectx.canvas.width = 500;
 	}
@@ -79,176 +97,345 @@ function init(){
 	}
 	talectx.canvas.height  = window.innerHeight;
 	
-	var mcirsize = Math.round(cw/65);
-	var mcir = new circle(cw/2, ch-120, mcirsize, "black");
-	
-	var cirs = [];
-	
-	var talecir = [];
+	mcirsize = Math.round(cw/65);
+	mcir = new circle(cw/2, ch-120, mcirsize, "black");
 	
 	cirs.push(new circle(cw/2, -10, cw/50, "brown"));
 	
-	function animate(){
-		ctx.clearRect(0,0,cw,ch);
-		talectx.clearRect(0,0,cw,ch);
-		
-		for(var i=0; i<cirs.length; i++){
-			
-			cirs[i].y += cvy;
-			
-			cirs[i].render(ctx);
-			
-			// game over
-			rad = Math.sqrt(Math.pow(Math.abs(mcir.y-cirs[i].y),2) + Math.pow(Math.abs(mcir.x-cirs[i].x),2));
-			// -3 for the speed that the circles are moving at
-			if(rad < (mcir.r + cirs[i].r)-3 && cirs[i].t==1){
-				gameover();
-			}
-			else if(rad < (mcir.r + cirs[i].r)-3 && cirs[i].t==2){
-				
-				if(cirs[i].color == "red"){
-					//main circle move faster
-					respecial();
-					if(mvx > 0){
-						mvx = 3;
-					}
-					else{
-						mvx = -3;
-					}
-					isspecial = 1;
-				}
-				else if(cirs[i].color == "green"){
-					//main circle get smaller
-					respecial();
-					mcir.r -= Math.round(mcirsize/2);
-					isspecial = 2;
-				}
-				else if(cirs[i].color == "blue"){
-					// main circle get slower
-					respecial();
-					if(mvx > 0){
-						mvx = 1;
-					}
-					else{
-						mvx = -1;
-					}
-					isspecial = 3;
-				}
-				else if(cirs[i].color == "yellow"){
-					// main circle get bigger
-					respecial();
-					mcir.r += Math.round(mcirsize/2);
-					isspecial = 4;
-				}
-				specialtime = setInterval(respecial, 10000);
-				
-				mcir.color = cirs[i].color;
-				// the special circle become normal circle
-				cirs[i].t = 3;
-				cirs[i].color = "black";
-			}
-		}
-		
-		// remove the hidden circles
-		if(cirs[0].y > ch+50){
-			cirs.shift();
-			score +=1;
-		}
-		
-		// push circules if the number of circles is less than 50
-		if(cirs.length < 50){
-			// (max - min + 1) + min
-			var xmin = 0;
-			var xmax = cw;
-			var randx = Math.round((Math.random() * (xmax - xmin + 1)) + xmin );
-			
-			// random size
-			var rands = (Math.round(cw/200))+(Math.floor((Math.random() * (40 - 5 +1) ) +5 ));
-			
-			// the y position of the last circle
-			var lastciry = Math.round(Math.abs(cirs[cirs.length-1].y));
-			var lastcirr = cirs[cirs.length-1].r;
-			var randy = ( (Math.round((Math.random() * (10 - 5 + 1)) + 5 )) + lastciry + lastcirr + rands) *-1;
-			
-			// random color
-			var randnc =  Math.floor((Math.random() * colors.length));
-			var randc = colors[randnc];
-			
-			cirs.push(new circle(randx, randy, rands, randc));
-		}
-		
-		// main circle
-		mcir.render(ctx);
-		mcir.x += mvx;
-		
-		// bound at the borders
-		if(mcir.x + mcir.r >= cw || mcir.x - mcir.r <= 0){
-			mvx *= -1;
-		}
-		
-		//tale circles
-		talecir.push(new circle(mcir.x, ch-120, Math.round(mcirsize/2), "gray"));
-		
-		for(var i=0; i<talecir.length; i++){
-			talecir[i].render(talectx);
-			
-			talecir[i].y += 2;
-			
-			if(talecir[i].y > ch+10){
-				talecir.shift();
-			}
-		}
-		
-		
-		//show score
-		//showscore.innerHTML = Math.round(score/2);
-		ctx.fillText(Math.round(score/2).toString(),cw-60,30);
+	
+	// start animation
+	animate();
+}
 
-		// animate only if it's not paused and not gameover
-		if(p != 1 && gover != 1){
-			if(animesup == 1){
-				window.requestAnimationFrame(animate);
+
+//======== acceleration function =================
+function acc(){
+	cvy +=1;
+	
+	if(cvy > 5){
+		clearInterval(acctime);
+	}
+}
+
+/* main circle get bigger
+function bigger(){
+	mcirsize +=3;
+	mcir.r = mcirsize;
+}*/
+
+function startSpaceMode(){
+	document.getElementById("talecanv").style.backgroundImage = "url(images/space/"+spaceImgs[spaceImgCounter]+")";
+	spaceImgCounter++;
+	clearInterval(startSpaceModeTimer);
+}
+
+function changeBGImage(){
+	// change background space image
+	document.getElementById("talecanv").style.backgroundImage = "url(images/space/"+spaceImgs[spaceImgCounter]+")";
+	if(spaceImgCounter >= spaceImgs.length-1){
+		spaceImgCounter = 0;
+	}
+	else{
+		spaceImgCounter++;
+	}
+}
+
+function changeTaleColor(){
+	var randomColor =  Math.floor((Math.random() * colors.length));
+	randomColor = colors[randomColor];
+	if(randomColor != "red" || randomColor != "green" || randomColor != "blue" || randomColor != "yellow"){
+		taleColor = randomColor;
+	}
+}
+
+
+// accelerate after 30 secs and tale color get changed after 15 secs
+var acctime = setInterval(acc, 30000);
+var changeTaleColorTimer = setInterval(changeTaleColor, 10000);
+
+// space mode
+if(localStorage.spacemode == "1"){
+	var startSpaceModeTimer = setInterval(startSpaceMode, 100);
+	var changeBGImageTimer = setInterval(changeBGImage, 30000);
+}
+//var mbig = setInterval(bigger, 60000);
+//===============================================
+
+
+// remove special effect from the main circle
+function respecial(){
+	isspecial = 0;
+	mcir.color = "black";
+	mcir.r = mcirsize;
+	if(mvx > 0){
+		mvx = 2;
+	}
+	else{
+		mvx = -2;
+	}
+	clearInterval(specialtime);
+}
+
+
+// game over
+function gameover(){
+	gover=1;
+				
+	if(Math.round(score/2) > parseInt(localStorage.hscore) || localStorage.getItem("hscore") == null ){
+		localStorage.hscore = Math.round(score/2);
+	}
+	
+	if(musicno != 0){
+		m1.pause();
+	}
+	
+	clearInterval(acctime);
+	clearInterval(changeTaleColorTimer);
+	if(changeBGImageTimer){
+		clearInterval(changeBGImageTimer);
+	}
+
+	document.getElementById("pausehscore").innerHTML = "High Score: " + localStorage.hscore;
+	document.getElementById("pauseyourscore").innerHTML = "Your Score: " + Math.round(score/2);
+	document.getElementById("pauseboxwrapper").style.display = "flex";
+	document.getElementById("resume").style.display = "none";
+}
+
+
+function animate(){
+	ctx.clearRect(0,0,cw,ch);
+	talectx.clearRect(0,0,cw,ch);
+	
+	for(var i=0; i<cirs.length; i++){
+		
+		cirs[i].y += cvy;
+		
+		cirs[i].render(ctx);
+		
+		// game over
+		rad = Math.sqrt(Math.pow(Math.abs(mcir.y-cirs[i].y),2) + Math.pow(Math.abs(mcir.x-cirs[i].x),2));
+		// -3 for the speed that the circles are moving at
+		if(rad < (mcir.r + cirs[i].r)-3 && cirs[i].t==1){
+			gameover();
+		}
+		else if(rad < (mcir.r + cirs[i].r)-3 && cirs[i].t==2){
+			
+			if(cirs[i].color == "red"){
+				//main circle move faster
+				respecial();
+				if(mvx > 0){
+					mvx = 3;
+				}
+				else{
+					mvx = -3;
+				}
+				isspecial = 1;
 			}
-			else{
-				window.setTimeout(animate, 1000 / 60);
+			else if(cirs[i].color == "green"){
+				//main circle get smaller
+				respecial();
+				mcir.r -= Math.round(mcirsize/2);
+				isspecial = 2;
 			}
+			else if(cirs[i].color == "blue"){
+				// main circle get slower
+				respecial();
+				if(mvx > 0){
+					mvx = 1;
+				}
+				else{
+					mvx = -1;
+				}
+				isspecial = 3;
+			}
+			else if(cirs[i].color == "yellow"){
+				// main circle get bigger
+				respecial();
+				mcir.r += Math.round(mcirsize/2);
+				isspecial = 4;
+			}
+			specialtime = setInterval(respecial, 10000);
+			
+			mcir.color = cirs[i].color;
+			// the special circle become normal circle
+			cirs[i].t = 3;
+			cirs[i].color = "black";
 		}
 	}
-	animate();
 	
-	// remove special effect from the main circle
-	function respecial(){
-		isspecial = 0;
-		mcir.color = "black";
-		mcir.r = mcirsize;
-		if(mvx > 0){
-			mvx = 2;
+	// remove the hidden circles
+	if(cirs[0].y > ch+50){
+		cirs.shift();
+		score +=1;
+	}
+	
+	// push circules if the number of circles is less than 50
+	if(cirs.length < 50){
+		// (max - min + 1) + min
+		var xmin = 0;
+		var xmax = cw;
+		var randx = Math.round((Math.random() * (xmax - xmin + 1)) + xmin );
+		
+		// random size
+		var rands = (Math.round(cw/200))+(Math.floor((Math.random() * (40 - 5 +1) ) +5 ));
+		
+		// the y position of the last circle
+		var lastciry = Math.round(Math.abs(cirs[cirs.length-1].y));
+		var lastcirr = cirs[cirs.length-1].r;
+		var randy = ( (Math.round((Math.random() * (10 - 5 + 1)) + 5 )) + lastciry + lastcirr + rands) *-1;
+		
+		// random color
+		var randnc =  Math.floor((Math.random() * colors.length));
+		var randc = colors[randnc];
+		
+		cirs.push(new circle(randx, randy, rands, randc));
+	}
+	
+	// main circle
+	mcir.render(ctx);
+	mcir.x += mvx;
+	
+	// bound at the borders
+	if(mcir.x + mcir.r >= cw){
+		mvx = Math.abs(mvx) * -1;
+	}
+	if(mcir.x - mcir.r <= 0){
+		mvx = Math.abs(mvx);
+	}
+	
+
+	//tale circles
+	talecir.push(new circle(mcir.x, ch-120, Math.round(mcirsize/2), taleColor));
+	
+	for(var i=0; i<talecir.length; i++){
+		talecir[i].render(talectx);
+		
+		talecir[i].y += 2;
+		
+		if(talecir[i].y > ch+10){
+			talecir.shift();
+		}
+	}
+	
+	
+	//show score
+	if(isspecial == 0){
+		ctx.fillStyle = "brown";
+	}
+	ctx.fillText(Math.round(score/2).toString(),cw-60,40);
+
+	// animate only if it's not paused and not gameover
+	if(p != 1 && gover != 1){
+		if(animesup == 1){
+			window.requestAnimationFrame(animate);
 		}
 		else{
-			mvx = -2;
+			window.setTimeout(animate, 1000 / 60);
 		}
-		clearInterval(specialtime);
 	}
-	
-	// acceleration function
-	function acc(){
-		cvy +=1;
-		
-		if(cvy > 5){
+}
+
+
+
+
+window.addEventListener("load", function(event){
+	init();
+
+
+	// restart
+	document.getElementById("restart").addEventListener("click", function(){
+		document.getElementById("resume").style.display = "block";
+		document.getElementById("pauseboxwrapper").style.display = "none";
+		if(localStorage.spacemode == "1"){
+			document.getElementById("talecanv").style.backgroundImage = "";
+		}
+
+		cw=0;
+		ch=0;
+		gover = 0;
+		p = -1;
+		mvx = 0;
+		cvy = 3;
+		rad = 0;
+		specialtime = 0;
+		score = 0;
+		isspecial = 0;
+		musicno = 0;
+		animesup = 0;
+		spaceImgCounter = 0;
+		taleColor = "gray";
+
+		ctx = "";
+		talectx = "";
+		cirs = [];
+		talecir = [];
+		mcirsize = "";
+		mcir = "";
+
+		if(gover == 0){
 			clearInterval(acctime);
+			clearInterval(changeTaleColorTimer);
+			if(changeBGImageTimer){
+				clearInterval(changeBGImageTimer);
+			}
 		}
-	}
-	
-	/* main circle get bigger
-	function bigger(){
-		mcirsize +=3;
-		mcir.r = mcirsize;
-	}*/
-	
-	// accelerate after 1 min and main circle get bigger after 60 seconds
-	var acctime = setInterval(acc, 60000);
-	//var mbig = setInterval(bigger, 60000);
-	
+
+		acctime = setInterval(acc, 30000);
+		changeTaleColorTimer = setInterval(changeTaleColor, 10000);
+		if(localStorage.spacemode == "1"){
+			startSpaceModeTimer = setInterval(startSpaceMode, 100);
+			changeBGImageTimer = setInterval(changeBGImage, 30000);
+		}
+
+		init();
+	});
+
+
+	// pause
+	document.getElementById("pause").addEventListener("click", function(){	// to pause the game
+		if(gover != 1){
+		p = 1;
+		
+		clearInterval(acctime);
+		clearInterval(changeTaleColorTimer);
+		if(changeBGImageTimer){
+			clearInterval(changeBGImageTimer);
+		}
+		//clearInterval(mbig);
+		
+		if(musicno != 0){
+			m1.pause();
+		}
+		
+		document.getElementById("pausehscore").innerHTML = "High Score: " + localStorage.hscore;
+		document.getElementById("pauseyourscore").innerHTML = "Your Score: " + Math.round(score/2);
+		document.getElementById("pauseboxwrapper").style.display = "flex";
+		}
+	});
+
+	// resume
+	document.getElementById("resume").addEventListener("click", function(){
+		p = -1;
+		
+		document.getElementById("pauseboxwrapper").style.display = "none";
+		
+		animate();
+
+		acctime = setInterval(acc, 30000);
+		changeTaleColorTimer = setInterval(changeTaleColor, 10000);
+		if(localStorage.spacemode == "1"){
+			changeBGImageTimer = setInterval(changeBGImage, 30000);
+		}
+		//mbig = setInterval(bigger, 1000);
+		
+		if(musicno != 0){
+			m1.play();
+		}
+		
+	});
+
+
+	// ============== events ============
 	// keyboard control
 	document.onkeydown = function(event) {
 		var kc = event.keyCode;
@@ -309,67 +496,9 @@ function init(){
 			}
 		}
 	});
-	
-	// game over
-	function gameover(){
-		gover=1;
-					
-		if(Math.round(score/2) > parseInt(localStorage.hscore) || localStorage.getItem("hscore") == null ){
-			localStorage.hscore = Math.round(score/2);
-		}
-		
-		if(musicno != 0){
-			m1.pause();
-		}
-		
-		document.getElementById("pausehscore").innerHTML = "High Score: " + localStorage.hscore;
-		document.getElementById("pauseyourscore").innerHTML = "Your Score: " + Math.round(score/2);
-		document.getElementById("pauseboxwrapper").style.display = "flex";
-		document.getElementById("resume").style.display = "none";
-	}
-	
-	// pause
-	document.getElementById("pause").addEventListener("click", function(){	// to pause the game
-		if(gover != 1){
-		p = 1;
-		
-		clearInterval(acctime);
-		//clearInterval(mbig);
-		
-		if(musicno != 0){
-			m1.pause();
-		}
-		
-		document.getElementById("pausehscore").innerHTML = "High Score: " + localStorage.hscore;
-		document.getElementById("pauseyourscore").innerHTML = "Your Score: " + Math.round(score/2);
-		document.getElementById("pauseboxwrapper").style.display = "flex";
-		}
-	});
-	
-	// resume
-	document.getElementById("resume").addEventListener("click", function(){
-		p = 0;
-		
-		document.getElementById("pauseboxwrapper").style.display = "none";
-		
-		animate();
-		acctime = setInterval(acc, 60000);
-		//mbig = setInterval(bigger, 1000);
-		
-		if(musicno != 0){
-			m1.play();
-		}
-		
-	});
-	
-	// restart
-	document.getElementById("restart").addEventListener("click", function(){
-		location.reload();
-	});
-	
-	
-}
 
-window.addEventListener("load", function(event){
-	init();
 });
+
+function closeAppPromo(){
+	document.getElementById('apppromo-header').style.display = 'none';
+}

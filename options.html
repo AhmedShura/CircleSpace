@@ -14,6 +14,16 @@
 
 </head>
 <body>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-62017736-1', 'auto');
+  ga('send', 'pageview');
+
+</script>
 
 	<div id="wrapper">
 		<div id="topbar">
@@ -23,7 +33,15 @@
         </div>
 
 		<div id="opt">
-			<p id="soundcon"></p>
+			<div id="sound-setting" class="opt-setting">
+				<span id="sound-setting-text"></span>
+				<span id="sound-toggle-btn" class="toggle-btn"></span>
+			</div>
+
+			<div id="space-setting" class="opt-setting">
+				<span id="space-setting-text"></span>
+				<span id="space-toggle-btn" class="toggle-btn"></span>
+			</div>
 		</div>
 	</div>
 	
